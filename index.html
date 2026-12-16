@@ -180,35 +180,10 @@
 </head>
 <body class="flex flex-col pb-10">
 
-    <!-- 初回設定 -->
-    <div id="setup-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
-        <div class="m3-card p-8 sm:p-10 max-w-lg w-full">
-            <div class="bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] w-14 h-14 rounded-2xl flex items-center justify-center mb-6">
-                <i class="fa-solid fa-table text-2xl"></i>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black mb-3 tracking-tight">はじめに保存先を設定します</h1>
-            <p class="text-[var(--md-sys-color-on-surface-variant)] font-medium mb-6 leading-relaxed">
-                記録の保存先になるスプレッドシートのURLを貼り付けてください。「Data」シートがなければ自動で作られます。
-            </p>
-            <label for="setup-input" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">スプレッドシートのURL または ID</label>
-            <input type="text" id="setup-input" placeholder="https://docs.google.com/spreadsheets/d/.../edit" class="m3-input w-full text-base p-4 font-sans mb-2">
-            <p id="setup-error" class="hidden text-sm font-bold text-[var(--md-sys-color-error)] mb-4 ml-2"></p>
-            <button type="button" id="setup-submit-btn" onclick="handleSetupSubmit()" class="m3-btn-primary w-full py-4 px-8 text-lg flex items-center justify-center gap-3 font-black tracking-wide mt-4">
-                <span>はじめる</span><i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <details class="mt-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-                <summary class="font-bold cursor-pointer">うまくいかないとき</summary>
-                <p class="mt-2 leading-relaxed">
-                    スプレッドシートの「共有」で、このシステムの管理者のGoogleアカウントを「編集者」として追加してください。追加していないと開けません。
-                </p>
-            </details>
-        </div>
-    </div>
+    <div id="app-root">
 
-    <div id="app-root" class="hidden">
-
-    <nav class="sticky top-0 z-50 p-4 mb-2 md:hidden">
-        <div class="max-w-2xl mx-auto flex items-center gap-2">
+    <nav class="sticky top-0 z-50 p-4 mb-2">
+        <div class="max-w-2xl mx-auto flex items-center gap-2 px-0">
             <div class="flex-1 m3-segmented-btn-container shadow-sm">
                 <button onclick="switchMode('input')" id="btn-input" class="flex-1 py-3 px-6 rounded-full font-bold transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
                     <i class="fa-solid fa-pen"></i> 入力
@@ -217,25 +192,23 @@
                     <i class="fa-solid fa-chart-column"></i> 表示
                 </button>
             </div>
-            <button onclick="changeSpreadsheet()" title="保存先を変更" aria-label="保存先を変更" class="m3-btn-tonal w-12 h-12 rounded-full flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-gear"></i>
-            </button>
+
         </div>
     </nav>
 
-    <div id="auto-refresh-indicator" class="auto-refresh-indicator hidden md:!flex">
+    <div id="auto-refresh-indicator" class="auto-refresh-indicator hidden">
         <i class="fa-solid fa-rotate fa-spin"></i>
         <span id="refresh-timer">30秒後に更新</span>
     </div>
 
-    <main class="flex-grow px-4 mx-auto w-full max-w-md sm:max-w-lg md:max-w-5xl lg:max-w-7xl md:grid md:grid-cols-2 md:gap-6 lg:gap-8 pt-4 md:pt-8 md:items-start">
+    <main class="flex-grow px-4 mx-auto w-full max-w-md sm:max-w-lg md:max-w-2xl pt-4 md:pt-6">
 
         <div id="notification" class="hidden fixed top-24 left-1/2 transform -translate-x-1/2 px-6 py-4 rounded-2xl shadow-lg z-50 font-bold items-center gap-3">
             <i class="fa-solid fa-check-circle text-xl"></i> <span id="notification-text">保存しました</span>
         </div>
 
         <!-- 入力 -->
-        <div id="view-input" class="hidden md:!block space-y-6">
+        <div id="view-input" class="hidden space-y-6">
             <div class="m3-card p-6 sm:p-8 lg:p-10">
                 <div class="flex justify-between items-start mb-8">
                     <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black flex items-center gap-3 tracking-tight">
@@ -244,9 +217,7 @@
                         </div>
                         今日の記録入力
                     </h2>
-                    <button onclick="changeSpreadsheet()" title="保存先を変更" aria-label="保存先を変更" class="hidden md:flex m3-btn-tonal w-12 h-12 rounded-full items-center justify-center shrink-0">
-                        <i class="fa-solid fa-gear"></i>
-                    </button>
+                    
                 </div>
 
                 <form id="leftoverForm">
@@ -308,7 +279,7 @@
         </div>
 
         <!-- 表示 -->
-        <div id="view-display" class="hidden md:!block space-y-6">
+        <div id="view-display" class="hidden space-y-6">
 
             <div id="summary-card" class="m3-card p-4 sm:p-6 hidden">
                 <div class="grid grid-cols-3 gap-3">
@@ -414,13 +385,14 @@
 
     <script>
         // ★ GASをウェブアプリとしてデプロイしたURLをここに貼ります（末尾が /exec のもの）
-        const API_URL = 'https://script.google.com/macros/s/AKfycbxbYgK3vfdbicbM5cfA4QIwmntcY64ZJ4tkVxdKU4IlVRQpVekCXxb1P5TwI_WOmj3BNw/exec';
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzVZ9jlZ0uu8-X0FA98edz5Q2BXCYQv9WAkeC3y4r2XShoO_TSNw02VIAx9g0JAukVmAA/exec';
+        // ★ 記録先のスプレッドシートのURL、またはIDをここに貼ります
+        const SPREADSHEET_ID = 'https://docs.google.com/spreadsheets/d/10runNyWGQQKTYWKGgfcFZFCiMUfReaQYo8hGnjcJF04/edit?usp=sharing';
 
         const DEMO_MODE = !/^https:\/\//.test(API_URL);
-        const SS_ID_KEY = 'leftover_spreadsheet_id';
         const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
 
-        let currentSpreadsheetId = '';
+        const currentSpreadsheetId = SPREADSHEET_ID;
         let allData = [];
         let chartRange = 10;
         let myChart = null;
@@ -490,7 +462,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             window.addEventListener('resize', () => { if (myChart) myChart.resize(); });
             document.getElementById('submit-btn').addEventListener('click', handleFormSubmit);
-            document.getElementById('setup-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleSetupSubmit(); });
             document.querySelectorAll('#leftoverForm input, #leftoverForm select').forEach(el => {
                 el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
             });
@@ -499,64 +470,13 @@
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTodayDate(); });
             window.addEventListener('focus', setTodayDate);
 
-            const savedId = localStorage.getItem(SS_ID_KEY);
-            if (DEMO_MODE) { currentSpreadsheetId = 'demo'; startApp(); }
-            else if (savedId) verifySpreadsheet(savedId, true);
-            else showSetupScreen();
+            startApp();
         });
 
-        function showSetupScreen(errorMsg) {
-            document.getElementById('app-root').classList.add('hidden');
-            document.getElementById('setup-screen').classList.remove('hidden');
-            const errEl = document.getElementById('setup-error');
-            if (errorMsg) { errEl.textContent = errorMsg; errEl.classList.remove('hidden'); }
-            else errEl.classList.add('hidden');
-        }
-
-        function handleSetupSubmit() {
-            const raw = document.getElementById('setup-input').value;
-            if (!raw.trim()) { showSetupScreen('スプレッドシートのURLまたはIDを入力してください。'); return; }
-            verifySpreadsheet(raw, false);
-        }
-
-        async function verifySpreadsheet(raw, silent) {
-            const btn = document.getElementById('setup-submit-btn');
-            if (!silent) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>確認中...</span>'; }
-            try {
-                const res = await api('check', { spreadsheetId: raw });
-                currentSpreadsheetId = res.id;
-                localStorage.setItem(SS_ID_KEY, res.id);
-                startApp();
-            } catch (err) {
-                // 通信エラーのときは、保存済みIDを消さずに設定画面を出す
-                if (!silent) localStorage.removeItem(SS_ID_KEY);
-                showSetupScreen(err.message);
-            }
-            resetSetupBtn();
-        }
-
-        function resetSetupBtn() {
-            const btn = document.getElementById('setup-submit-btn');
-            btn.disabled = false;
-            btn.innerHTML = '<span>はじめる</span><i class="fa-solid fa-arrow-right"></i>';
-        }
-
         function startApp() {
-            document.getElementById('setup-screen').classList.add('hidden');
-            document.getElementById('app-root').classList.remove('hidden');
             setTodayDate();
             switchMode('input');
             updateRangeButtons();
-            if (window.innerWidth >= 768) { loadData(); startAutoRefresh(); }
-        }
-
-        function changeSpreadsheet() {
-            if (!window.confirm('保存先のスプレッドシートを変更しますか？')) return;
-            localStorage.removeItem(SS_ID_KEY);
-            currentSpreadsheetId = '';
-            document.getElementById('setup-input').value = '';
-            clearAutoRefresh();
-            showSetupScreen();
         }
 
         /* ---------- 画面切り替え・自動更新 ---------- */
@@ -573,7 +493,7 @@
             if (mode === 'input') {
                 btnInput.className = active; btnDisplay.className = inactive;
                 viewInput.classList.remove('hidden'); viewDisplay.classList.add('hidden');
-                if (window.innerWidth < 768) { indicator.classList.add('hidden'); indicator.classList.remove('flex'); clearAutoRefresh(); }
+                indicator.classList.add('hidden'); indicator.classList.remove('flex'); clearAutoRefresh();
             } else {
                 btnDisplay.className = active; btnInput.className = inactive;
                 viewInput.classList.add('hidden'); viewDisplay.classList.remove('hidden');
@@ -676,8 +596,6 @@
                 const res = await api('save', { spreadsheetId: currentSpreadsheetId, payload });
                 notify(res.updated ? '同じ日付の記録を上書きしました' : '保存しました');
                 document.getElementById('worst-custom').value = '';
-                if (window.innerWidth < 768) switchMode('display');
-                else { loadData(); startAutoRefresh(); }
             } catch (err) {
                 notify('保存できませんでした：' + err.message, true);
             }
