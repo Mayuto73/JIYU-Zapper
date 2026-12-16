@@ -254,12 +254,12 @@
                             <span id="slider-label-min">0g</span><span id="slider-label-mid">2kg</span><span id="slider-label-max">4kg</span>
                         </div>
                         <p class="text-xs text-center text-[var(--md-sys-color-on-surface-variant)] mt-3">
-                            スライダーでざっくり、±ボタンで少しずつ、数字をタップすると直接入力できます。
+                            ±ボタンで少しずつ、数字をタップすると直接入力できます。
                         </p>
                     </div>
 
                     <div class="mb-10">
-                        <label for="worst-item" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">一番残ったものは？（見た目でOK）</label>
+                        <label for="worst-item" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">一番残ったもの</label>
                         <select id="worst-item" class="m3-input w-full text-lg p-4 mb-4 appearance-none cursor-pointer font-sans">
                             <option value="">選んでください</option>
                             <option value="ごはん・パン">🍚 ごはん・パン</option>
@@ -387,7 +387,7 @@
         // ★ GASをウェブアプリとしてデプロイしたURLをここに貼ります（末尾が /exec のもの）
         const API_URL = 'https://script.google.com/macros/s/AKfycbzVZ9jlZ0uu8-X0FA98edz5Q2BXCYQv9WAkeC3y4r2XShoO_TSNw02VIAx9g0JAukVmAA/exec';
         // ★ 記録先のスプレッドシートのURL、またはIDをここに貼ります
-        const SPREADSHEET_ID = 'https://docs.google.com/spreadsheets/d/10runNyWGQQKTYWKGgfcFZFCiMUfReaQYo8hGnjcJF04/edit?usp=sharing';
+        const SPREADSHEET_ID = 'https://docs.google.com/spreadsheets/d/17lH02B7xV4upOehNFxlk-fcMsKa70kiYf2tzKM57tb8/edit?usp=sharing';
 
         const DEMO_MODE = !/^https:\/\//.test(API_URL);
         const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
@@ -577,6 +577,20 @@
             notifTimeout = setTimeout(() => { n.className = 'hidden'; }, isError ? 5000 : 3000);
         }
 
+        /* ---------- 入力欄を初期状態に戻す ---------- */
+        function resetForm() {
+            const slider = document.getElementById('total');
+            slider.max = 4000;
+            document.getElementById('slider-label-mid').textContent = '2kg';
+            document.getElementById('slider-label-max').textContent = '4kg';
+            setTotalValue(0);
+            document.getElementById('worst-item').value = '';
+            document.getElementById('worst-custom').value = '';
+            const dateEl = document.getElementById('input-date');
+            dateEl.value = todayStr();
+            lastAutoDate = dateEl.value;
+        }
+
         /* ---------- 保存 ---------- */
         async function handleFormSubmit() {
             const form = document.getElementById('leftoverForm');
@@ -595,7 +609,7 @@
             try {
                 const res = await api('save', { spreadsheetId: currentSpreadsheetId, payload });
                 notify(res.updated ? '同じ日付の記録を上書きしました' : '保存しました');
-                document.getElementById('worst-custom').value = '';
+                resetForm();
             } catch (err) {
                 notify('保存できませんでした：' + err.message, true);
             }
