@@ -1,0 +1,14 @@
+{
+  "name": "給食残飯管理システム",
+  "short_name": "残飯管理",
+  "description": "給食の残飯量を記録・表示するアプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#006C4C",
+  "background_color": "#FBFDF9",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

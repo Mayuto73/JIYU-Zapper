@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>給食残飯管理システム</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#006C4C">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="残飯管理">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+
+    <style>
+        :root {
+            --md-sys-color-primary: #006C4C;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #89F8C7;
+            --md-sys-color-on-primary-container: #002114;
+            --md-sys-color-secondary: #4C6357;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #CEE9DB;
+            --md-sys-color-on-secondary-container: #092016;
+            --md-sys-color-tertiary: #3D6373;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #C1E8FB;
+            --md-sys-color-on-tertiary-container: #001F29;
+            --md-sys-color-error: #BA1A1A;
+            --md-sys-color-on-error: #FFFFFF;
+            --md-sys-color-error-container: #FFDAD6;
+            --md-sys-color-on-error-container: #410002;
+            --md-sys-color-background: #FBFDF9;
+            --md-sys-color-on-background: #191C1A;
+            --md-sys-color-surface: #FBFDF9;
+            --md-sys-color-on-surface: #191C1A;
+            --md-sys-color-surface-variant: #DBE5DD;
+            --md-sys-color-on-surface-variant: #404943;
+            --md-sys-color-outline: #707973;
+            --md-sys-color-outline-variant: #BFC9C2;
+            --md-sys-color-surface-container-lowest: #FFFFFF;
+            --md-sys-color-surface-container-low: #F5F7F3;
+            --md-sys-color-surface-container: #EFF1ED;
+            --md-sys-color-surface-container-high: #E9EBE7;
+            --md-sys-color-surface-container-highest: #E3E5E1;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            min-height: 100vh;
+            background-image: radial-gradient(var(--md-sys-color-surface-container-highest) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .m3-card {
+            background-color: var(--md-sys-color-surface-container-low);
+            border-radius: 32px;
+            box-shadow: 0 4px 8px 3px rgba(0,0,0,0.02), 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .m3-card-highlight {
+            background-color: var(--md-sys-color-tertiary-container);
+            color: var(--md-sys-color-on-tertiary-container);
+            border-radius: 32px;
+        }
+        .m3-input {
+            background-color: var(--md-sys-color-surface);
+            border: 2px solid var(--md-sys-color-outline-variant);
+            color: var(--md-sys-color-on-surface);
+            border-radius: 16px;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .m3-input:focus {
+            border-color: var(--md-sys-color-primary);
+            outline: none;
+            background-color: var(--md-sys-color-surface-container-lowest);
+            box-shadow: 0 0 0 4px var(--md-sys-color-primary-container);
+        }
+        .m3-segmented-btn-container {
+            background-color: var(--md-sys-color-surface-container-highest);
+            border-radius: 9999px;
+            padding: 4px;
+            display: flex;
+        }
+        .m3-btn-primary {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            border-radius: 9999px;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+            box-shadow: 0 1px 3px 1px rgba(0,0,0,0.15), 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .m3-btn-primary:hover { background-color: #007754; }
+        .m3-btn-primary:active { transform: scale(0.98); }
+        .m3-btn-primary:disabled { opacity: 0.6; }
+        .m3-btn-tonal {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.15s cubic-bezier(0.2, 0, 0, 1);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .m3-btn-tonal:active {
+            transform: scale(0.94);
+            background-color: var(--md-sys-color-secondary);
+            color: var(--md-sys-color-on-secondary);
+        }
+
+        input[type=range] { height: 48px; -webkit-appearance: none; margin: 10px 0; width: 100%; background: transparent; }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 16px; cursor: pointer; background: var(--md-sys-color-surface-variant); border-radius: 8px; }
+        input[type=range]::-webkit-slider-thumb {
+            height: 32px; width: 32px; border-radius: 16px; background: var(--md-sys-color-primary);
+            cursor: pointer; -webkit-appearance: none; margin-top: -8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2), 0 2px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); box-shadow: 0 0 0 12px var(--md-sys-color-primary-container); }
+        input[type=range]::-moz-range-track { height: 16px; background: var(--md-sys-color-surface-variant); border-radius: 8px; }
+        input[type=range]::-moz-range-thumb { height: 32px; width: 32px; border: none; border-radius: 16px; background: var(--md-sys-color-primary); }
+
+        .chart-container { height: 320px; }
+        @media (min-width: 1024px) { .chart-container { height: 400px; } }
+
+        .direct-input-container {
+            display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem;
+            background-color: var(--md-sys-color-primary-container); padding: 1rem; border-radius: 24px;
+        }
+        .direct-input-row { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
+        .stepper-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; width: 100%; }
+        .direct-input-box {
+            flex: 1; min-width: 0; padding: 0.75rem 0.5rem; border-radius: 16px; font-size: 1.5rem; font-weight: 900;
+            text-align: center; background: var(--md-sys-color-surface-container-lowest);
+            border: 2px solid transparent; color: var(--md-sys-color-on-surface); cursor: pointer;
+        }
+        .direct-input-unit { font-weight: 700; color: var(--md-sys-color-on-primary-container); }
+        .stepper-btn { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+
+        .auto-refresh-indicator {
+            position: fixed; bottom: 24px; right: 24px;
+            background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+            padding: 12px 20px; border-radius: 16px; font-size: 0.8rem; font-weight: 500;
+            display: flex; align-items: center; gap: 10px; z-index: 100;
+            box-shadow: 0 4px 8px 3px rgba(0,0,0,0.15);
+        }
+
+        .m3-list-item { background-color: var(--md-sys-color-surface-container); border-radius: 16px; transition: background-color 0.2s; }
+        .m3-list-item:hover { background-color: var(--md-sys-color-surface-container-high); }
+
+        .range-btn { padding: 8px 14px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
+        .range-btn.active { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+        .stat-box { background-color: var(--md-sys-color-surface-container-lowest); border-radius: 20px; padding: 14px 12px; text-align: center; }
+        .rank-track { background: var(--md-sys-color-surface-variant); border-radius: 9999px; height: 12px; overflow: hidden; }
+        .rank-fill { background: var(--md-sys-color-primary); height: 100%; border-radius: 9999px; }
+
+        .keypad-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(25, 28, 26, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+        @media (min-width: 640px) { .keypad-overlay { align-items: center; } }
+        .keypad-sheet {
+            background-color: var(--md-sys-color-surface-container-lowest); border-radius: 32px 32px 0 0;
+            width: 100%; max-width: 420px; padding: 1.5rem; box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+            animation: keypad-slide-up 0.2s ease-out;
+        }
+        @media (min-width: 640px) { .keypad-sheet { border-radius: 32px; } }
+        @keyframes keypad-slide-up { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .keypad-key {
+            background-color: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+            border-radius: 20px; font-size: 1.5rem; font-weight: 700; height: 60px;
+            display: flex; align-items: center; justify-content: center; transition: transform 0.1s, background-color 0.1s;
+        }
+        .keypad-key:active { transform: scale(0.92); background-color: var(--md-sys-color-surface-variant); }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body class="flex flex-col pb-10">
+
+    <!-- 初回設定 -->
+    <div id="setup-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
+        <div class="m3-card p-8 sm:p-10 max-w-lg w-full">
+            <div class="bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] w-14 h-14 rounded-2xl flex items-center justify-center mb-6">
+                <i class="fa-solid fa-table text-2xl"></i>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black mb-3 tracking-tight">はじめに保存先を設定します</h1>
+            <p class="text-[var(--md-sys-color-on-surface-variant)] font-medium mb-6 leading-relaxed">
+                記録の保存先になるスプレッドシートのURLを貼り付けてください。「Data」シートがなければ自動で作られます。
+            </p>
+            <label for="setup-input" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">スプレッドシートのURL または ID</label>
+            <input type="text" id="setup-input" placeholder="https://docs.google.com/spreadsheets/d/.../edit" class="m3-input w-full text-base p-4 font-sans mb-2">
+            <p id="setup-error" class="hidden text-sm font-bold text-[var(--md-sys-color-error)] mb-4 ml-2"></p>
+            <button type="button" id="setup-submit-btn" onclick="handleSetupSubmit()" class="m3-btn-primary w-full py-4 px-8 text-lg flex items-center justify-center gap-3 font-black tracking-wide mt-4">
+                <span>はじめる</span><i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <details class="mt-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                <summary class="font-bold cursor-pointer">うまくいかないとき</summary>
+                <p class="mt-2 leading-relaxed">
+                    スプレッドシートの「共有」で、このシステムの管理者のGoogleアカウントを「編集者」として追加してください。追加していないと開けません。
+                </p>
+            </details>
+        </div>
+    </div>
+
+    <div id="app-root" class="hidden">
+
+    <nav class="sticky top-0 z-50 p-4 mb-2 md:hidden">
+        <div class="max-w-2xl mx-auto flex items-center gap-2">
+            <div class="flex-1 m3-segmented-btn-container shadow-sm">
+                <button onclick="switchMode('input')" id="btn-input" class="flex-1 py-3 px-6 rounded-full font-bold transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-solid fa-pen"></i> 入力
+                </button>
+                <button onclick="switchMode('display')" id="btn-display" class="flex-1 py-3 px-6 rounded-full font-bold transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-solid fa-chart-column"></i> 表示
+                </button>
+            </div>
+            <button onclick="changeSpreadsheet()" title="保存先を変更" aria-label="保存先を変更" class="m3-btn-tonal w-12 h-12 rounded-full flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div id="auto-refresh-indicator" class="auto-refresh-indicator hidden md:!flex">
+        <i class="fa-solid fa-rotate fa-spin"></i>
+        <span id="refresh-timer">30秒後に更新</span>
+    </div>
+
+    <main class="flex-grow px-4 mx-auto w-full max-w-md sm:max-w-lg md:max-w-5xl lg:max-w-7xl md:grid md:grid-cols-2 md:gap-6 lg:gap-8 pt-4 md:pt-8 md:items-start">
+
+        <div id="notification" class="hidden fixed top-24 left-1/2 transform -translate-x-1/2 px-6 py-4 rounded-2xl shadow-lg z-50 font-bold items-center gap-3">
+            <i class="fa-solid fa-check-circle text-xl"></i> <span id="notification-text">保存しました</span>
+        </div>
+
+        <!-- 入力 -->
+        <div id="view-input" class="hidden md:!block space-y-6">
+            <div class="m3-card p-6 sm:p-8 lg:p-10">
+                <div class="flex justify-between items-start mb-8">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black flex items-center gap-3 tracking-tight">
+                        <div class="bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] w-12 h-12 rounded-2xl flex items-center justify-center">
+                            <i class="fa-solid fa-scale-balanced text-xl"></i>
+                        </div>
+                        今日の記録入力
+                    </h2>
+                    <button onclick="changeSpreadsheet()" title="保存先を変更" aria-label="保存先を変更" class="hidden md:flex m3-btn-tonal w-12 h-12 rounded-full items-center justify-center shrink-0">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </div>
+
+                <form id="leftoverForm">
+                    <div class="mb-8">
+                        <label for="input-date" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">日付</label>
+                        <input type="date" id="input-date" required class="m3-input w-full text-lg p-4 font-sans">
+                        <p class="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-2 ml-2">同じ日付で記録すると、前の記録が上書きされます。</p>
+                    </div>
+
+                    <div class="bg-[var(--md-sys-color-surface-container)] p-6 sm:p-8 rounded-[28px] mb-8 relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-5"><i class="fa-solid fa-weight-scale text-9xl"></i></div>
+                        <label class="block font-bold mb-4 text-lg">残飯の全体の重さ</label>
+
+                        <div class="direct-input-container relative z-10">
+                            <div class="direct-input-row">
+                                <input type="text" id="direct-total" readonly inputmode="none" value="0" class="direct-input-box font-sans" onclick="openKeypad()" aria-label="重さ（タップで数字入力）">
+                                <span class="direct-input-unit">g</span>
+                            </div>
+                            <div class="stepper-row">
+                                <button type="button" class="m3-btn-tonal stepper-btn" onclick="stepValue(-100)" aria-label="100g減らす">-100</button>
+                                <button type="button" class="m3-btn-tonal stepper-btn" onclick="stepValue(-10)" aria-label="10g減らす">-10</button>
+                                <button type="button" class="m3-btn-tonal stepper-btn" onclick="stepValue(10)" aria-label="10g増やす">+10</button>
+                                <button type="button" class="m3-btn-tonal stepper-btn" onclick="stepValue(100)" aria-label="100g増やす">+100</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-baseline gap-2 mb-6 justify-center">
+                            <span class="text-5xl sm:text-6xl font-black text-[var(--md-sys-color-primary)] tracking-tighter" id="val-total">0</span>
+                            <span class="text-2xl font-bold text-[var(--md-sys-color-on-surface-variant)]">g</span>
+                        </div>
+
+                        <input type="range" id="total" min="0" max="4000" step="10" value="0" oninput="updateFromSlider(this.value)" class="relative z-10" aria-label="重さのスライダー">
+                        <div class="flex justify-between text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mt-2 px-2">
+                            <span id="slider-label-min">0g</span><span id="slider-label-mid">2kg</span><span id="slider-label-max">4kg</span>
+                        </div>
+                        <p class="text-xs text-center text-[var(--md-sys-color-on-surface-variant)] mt-3">
+                            スライダーでざっくり、±ボタンで少しずつ、数字をタップすると直接入力できます。
+                        </p>
+                    </div>
+
+                    <div class="mb-10">
+                        <label for="worst-item" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">一番残ったものは？（見た目でOK）</label>
+                        <select id="worst-item" class="m3-input w-full text-lg p-4 mb-4 appearance-none cursor-pointer font-sans">
+                            <option value="">選んでください</option>
+                            <option value="ごはん・パン">🍚 ごはん・パン</option>
+                            <option value="おかず">🍖🐟 おかず</option>
+                            <option value="汁物">🥣 汁物</option>
+                            <option value="その他">🍴 その他</option>
+                        </select>
+                        <label for="worst-custom" class="block text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2 ml-2">料理名（書いた場合は、上の選択より優先されます）</label>
+                        <input type="text" id="worst-custom" maxlength="50" placeholder="例：ひじき煮" class="m3-input w-full text-lg p-4 font-sans">
+                    </div>
+
+                    <button type="button" id="submit-btn" class="m3-btn-primary w-full py-5 px-8 text-xl flex items-center justify-center gap-3 font-black tracking-wide">
+                        <span>記録する</span><i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 表示 -->
+        <div id="view-display" class="hidden md:!block space-y-6">
+
+            <div id="summary-card" class="m3-card p-4 sm:p-6 hidden">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="stat-box">
+                        <div class="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mb-1">最新の記録</div>
+                        <div class="text-2xl sm:text-3xl font-black text-[var(--md-sys-color-primary)]"><span id="stat-latest">0</span><span class="text-base">g</span></div>
+                        <div class="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mt-1" id="stat-latest-date">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mb-1">前回との差</div>
+                        <div class="text-2xl sm:text-3xl font-black" id="stat-diff">-</div>
+                        <div class="text-xs font-bold mt-1" id="stat-diff-note">&nbsp;</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mb-1">平均</div>
+                        <div class="text-2xl sm:text-3xl font-black text-[var(--md-sys-color-tertiary)]"><span id="stat-avg">0</span><span class="text-base">g</span></div>
+                        <div class="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mt-1" id="stat-avg-note">&nbsp;</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="worst-card" class="m3-card-highlight p-6 sm:p-8 relative overflow-hidden hidden">
+                <div class="absolute -right-4 -bottom-4 opacity-10"><i class="fa-solid fa-circle-exclamation text-9xl"></i></div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-3 font-bold text-sm opacity-90">
+                        <i class="fa-solid fa-eye"></i> <span id="worst-card-title">最新の記録で一番残ったもの</span>
+                    </div>
+                    <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-6 break-words" id="display-worst-name">---</h3>
+                    <div class="pt-4 border-t border-[var(--md-sys-color-on-tertiary-container)] border-opacity-20 flex justify-between items-end">
+                        <span class="text-sm font-bold opacity-80">この日の残飯の合計</span>
+                        <span class="text-3xl sm:text-4xl font-black"><span id="display-worst-gram">0</span> g</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="m3-card p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <h3 class="font-bold flex items-center gap-3 text-lg sm:text-xl">
+                        <div class="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] w-10 h-10 rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-chart-simple"></i>
+                        </div>
+                        残飯量の推移
+                    </h3>
+                    <div class="m3-segmented-btn-container" role="group" aria-label="表示期間">
+                        <button type="button" class="range-btn" data-range="10" onclick="setRange(10)">直近10回</button>
+                        <button type="button" class="range-btn" data-range="30" onclick="setRange(30)">30回</button>
+                        <button type="button" class="range-btn" data-range="0" onclick="setRange(0)">すべて</button>
+                    </div>
+                </div>
+                <p class="text-sm text-[var(--md-sys-color-on-surface-variant)] font-medium mb-4">
+                    濃い緑が最新、点線が平均です。点線より低ければ、いつもより残していません。
+                </p>
+                <div class="chart-container w-full"><canvas id="leftoverChart"></canvas></div>
+                <div id="chart-empty" class="hidden text-center text-[var(--md-sys-color-on-surface-variant)] py-12 font-bold">まだ記録がありません。「入力」から最初の1件を記録しましょう。</div>
+            </div>
+
+            <div id="rank-card" class="m3-card p-6 sm:p-8 hidden">
+                <h3 class="font-bold mb-1 text-lg sm:text-xl ml-1">よく残るもの</h3>
+                <p class="text-sm text-[var(--md-sys-color-on-surface-variant)] font-medium mb-5 ml-1">グラフに表示している期間で、「一番残った」と記録された回数です。</p>
+                <div id="rank-list" class="space-y-4"></div>
+            </div>
+
+            <div class="m3-card p-6 sm:p-8">
+                <h3 class="font-bold mb-6 text-lg sm:text-xl ml-2">記録一覧（新しい順）</h3>
+                <div id="history-list" class="space-y-3 max-h-80 lg:max-h-96 overflow-y-auto pr-2">
+                    <div class="text-center text-[var(--md-sys-color-on-surface-variant)] py-8 font-bold">読み込み中...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="keypad-modal" class="keypad-overlay hidden" onclick="if(event.target===this) closeKeypad(false)">
+        <div class="keypad-sheet">
+            <div class="text-center mb-5">
+                <div class="text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] mb-2">重さを入力（最大10,000g）</div>
+                <div class="flex items-baseline justify-center gap-2">
+                    <span id="keypad-display" class="text-5xl font-black text-[var(--md-sys-color-primary)] tracking-tighter">0</span>
+                    <span class="text-2xl font-bold text-[var(--md-sys-color-on-surface-variant)]">g</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <button type="button" class="keypad-key" onclick="keypadDigit('1')">1</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('2')">2</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('3')">3</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('4')">4</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('5')">5</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('6')">6</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('7')">7</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('8')">8</button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('9')">9</button>
+                <button type="button" class="keypad-key" onclick="keypadClear()" aria-label="全部消す"><i class="fa-solid fa-rotate-left"></i></button>
+                <button type="button" class="keypad-key" onclick="keypadDigit('0')">0</button>
+                <button type="button" class="keypad-key" onclick="keypadBackspace()" aria-label="1文字消す"><i class="fa-solid fa-delete-left"></i></button>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" class="m3-btn-tonal flex-1 py-4 font-black" onclick="closeKeypad(false)">キャンセル</button>
+                <button type="button" class="m3-btn-primary flex-1 py-4 font-black" onclick="closeKeypad(true)">確定</button>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <script>
+        // ★ GASをウェブアプリとしてデプロイしたURLをここに貼ります（末尾が /exec のもの）
+        const API_URL = 'ここにGASウェブアプリのURLを貼る';
+
+        const DEMO_MODE = !/^https:\/\//.test(API_URL);
+        const SS_ID_KEY = 'leftover_spreadsheet_id';
+        const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
+
+        let currentSpreadsheetId = '';
+        let allData = [];
+        let chartRange = 10;
+        let myChart = null;
+        let autoRefreshInterval = null;
+        let refreshTimer = null;
+        let secondsUntilRefresh = 30;
+        let keypadValue = '0';
+        let lastAutoDate = '';
+
+        /* ---------- API ---------- */
+        // Content-Type を text/plain にすると、ブラウザの事前確認(preflight)が不要になりGASで動きます
+        async function api(action, params) {
+            if (DEMO_MODE) return demoApi(action, params || {});
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ action }, params || {}))
+            });
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'エラーが発生しました');
+            return json;
+        }
+
+        let demoStore = [
+            { date: '2026-12-01', total: 1200, worst: 'ごはん・パン' },
+            { date: '2026-12-02', total: 800, worst: 'おかず' },
+            { date: '2026-12-03', total: 1500, worst: '汁物' },
+            { date: '2026-12-04', total: 500, worst: 'おかず' },
+            { date: '2026-12-07', total: 2100, worst: 'ひじき煮' },
+            { date: '2026-12-08', total: 900, worst: 'ごはん・パン' }
+        ];
+        async function demoApi(action, p) {
+            await new Promise(r => setTimeout(r, 400));
+            if (action === 'check') return { ok: true, success: true, id: 'demo' };
+            if (action === 'get') return { ok: true, data: demoStore.slice() };
+            if (action === 'save') {
+                demoStore = demoStore.filter(d => d.date !== p.payload.date).concat([p.payload]).sort((a, b) => a.date < b.date ? -1 : 1);
+                return { ok: true, success: true };
+            }
+        }
+
+        /* ---------- 日付 ---------- */
+        function todayStr() {
+            const t = new Date();
+            return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+        }
+        // 手動で別の日付を選んでいる間は、勝手に今日へ戻さない
+        function setTodayDate() {
+            const el = document.getElementById('input-date');
+            if (!el) return;
+            const t = todayStr();
+            if (!el.value || el.value === lastAutoDate) {
+                el.value = t;
+                lastAutoDate = t;
+            }
+        }
+        function parseDate(s) {
+            const [y, m, d] = s.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+        function formatDateWithWeekday(s) {
+            const d = parseDate(s);
+            return isNaN(d) ? s : `${d.getMonth() + 1}/${d.getDate()} (${weekDays[d.getDay()]})`;
+        }
+
+        /* ---------- 起動 ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            window.addEventListener('resize', () => { if (myChart) myChart.resize(); });
+            document.getElementById('submit-btn').addEventListener('click', handleFormSubmit);
+            document.getElementById('setup-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleSetupSubmit(); });
+            document.querySelectorAll('#leftoverForm input, #leftoverForm select').forEach(el => {
+                el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+            });
+            updateVal(0);
+            setInterval(setTodayDate, 60000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTodayDate(); });
+            window.addEventListener('focus', setTodayDate);
+
+            const savedId = localStorage.getItem(SS_ID_KEY);
+            if (DEMO_MODE) { currentSpreadsheetId = 'demo'; startApp(); }
+            else if (savedId) verifySpreadsheet(savedId, true);
+            else showSetupScreen();
+        });
+
+        function showSetupScreen(errorMsg) {
+            document.getElementById('app-root').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            const errEl = document.getElementById('setup-error');
+            if (errorMsg) { errEl.textContent = errorMsg; errEl.classList.remove('hidden'); }
+            else errEl.classList.add('hidden');
+        }
+
+        function handleSetupSubmit() {
+            const raw = document.getElementById('setup-input').value;
+            if (!raw.trim()) { showSetupScreen('スプレッドシートのURLまたはIDを入力してください。'); return; }
+            verifySpreadsheet(raw, false);
+        }
+
+        async function verifySpreadsheet(raw, silent) {
+            const btn = document.getElementById('setup-submit-btn');
+            if (!silent) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>確認中...</span>'; }
+            try {
+                const res = await api('check', { spreadsheetId: raw });
+                currentSpreadsheetId = res.id;
+                localStorage.setItem(SS_ID_KEY, res.id);
+                startApp();
+            } catch (err) {
+                // 通信エラーのときは、保存済みIDを消さずに設定画面を出す
+                if (!silent) localStorage.removeItem(SS_ID_KEY);
+                showSetupScreen(err.message);
+            }
+            resetSetupBtn();
+        }
+
+        function resetSetupBtn() {
+            const btn = document.getElementById('setup-submit-btn');
+            btn.disabled = false;
+            btn.innerHTML = '<span>はじめる</span><i class="fa-solid fa-arrow-right"></i>';
+        }
+
+        function startApp() {
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('app-root').classList.remove('hidden');
+            setTodayDate();
+            switchMode('input');
+            updateRangeButtons();
+            if (window.innerWidth >= 768) { loadData(); startAutoRefresh(); }
+        }
+
+        function changeSpreadsheet() {
+            if (!window.confirm('保存先のスプレッドシートを変更しますか？')) return;
+            localStorage.removeItem(SS_ID_KEY);
+            currentSpreadsheetId = '';
+            document.getElementById('setup-input').value = '';
+            clearAutoRefresh();
+            showSetupScreen();
+        }
+
+        /* ---------- 画面切り替え・自動更新 ---------- */
+        function switchMode(mode) {
+            const btnInput = document.getElementById('btn-input');
+            const btnDisplay = document.getElementById('btn-display');
+            const viewInput = document.getElementById('view-input');
+            const viewDisplay = document.getElementById('view-display');
+            const indicator = document.getElementById('auto-refresh-indicator');
+            const base = "flex-1 py-3 px-6 rounded-full font-bold transition-all flex items-center justify-center gap-2 text-sm sm:text-base ";
+            const active = base + "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]";
+            const inactive = base + "text-[var(--md-sys-color-on-surface-variant)]";
+
+            if (mode === 'input') {
+                btnInput.className = active; btnDisplay.className = inactive;
+                viewInput.classList.remove('hidden'); viewDisplay.classList.add('hidden');
+                if (window.innerWidth < 768) { indicator.classList.add('hidden'); indicator.classList.remove('flex'); clearAutoRefresh(); }
+            } else {
+                btnDisplay.className = active; btnInput.className = inactive;
+                viewInput.classList.add('hidden'); viewDisplay.classList.remove('hidden');
+                indicator.classList.remove('hidden'); indicator.classList.add('flex');
+                loadData(); startAutoRefresh();
+            }
+        }
+
+        function startAutoRefresh() {
+            clearAutoRefresh();
+            secondsUntilRefresh = 30;
+            updateRefreshTimerDisplay();
+            autoRefreshInterval = setInterval(() => {
+                if (!document.hidden) loadData();
+                secondsUntilRefresh = 30;
+                updateRefreshTimerDisplay();
+            }, 30000);
+            refreshTimer = setInterval(() => { secondsUntilRefresh--; updateRefreshTimerDisplay(); }, 1000);
+        }
+        function clearAutoRefresh() {
+            clearInterval(autoRefreshInterval); clearInterval(refreshTimer);
+            autoRefreshInterval = null; refreshTimer = null;
+        }
+        function updateRefreshTimerDisplay() {
+            const el = document.getElementById('refresh-timer');
+            if (el) el.textContent = `${Math.max(secondsUntilRefresh, 0)}秒後に自動更新`;
+        }
+
+        /* ---------- 入力（スライダー・ステッパー・テンキー） ---------- */
+        function expandSliderIfNeeded(val) {
+            const slider = document.getElementById('total');
+            if (parseInt(slider.max) < 10000 && val >= parseInt(slider.max)) {
+                slider.max = 10000;
+                document.getElementById('slider-label-mid').textContent = '5kg';
+                document.getElementById('slider-label-max').textContent = '10kg';
+            }
+        }
+        function setTotalValue(val) {
+            val = Math.min(10000, Math.max(0, parseInt(val) || 0));
+            expandSliderIfNeeded(val);
+            document.getElementById('total').value = val;
+            document.getElementById('direct-total').value = val;
+            updateVal(val);
+        }
+        function updateFromSlider(val) { setTotalValue(Math.round(val / 10) * 10); }
+        function stepValue(delta) { setTotalValue((parseInt(document.getElementById('total').value) || 0) + delta); }
+        function updateVal(val) { document.getElementById('val-total').textContent = Number(val).toLocaleString(); }
+
+        function openKeypad() {
+            keypadValue = String(parseInt(document.getElementById('direct-total').value) || 0);
+            document.getElementById('keypad-display').textContent = Number(keypadValue).toLocaleString();
+            document.getElementById('keypad-modal').classList.remove('hidden');
+        }
+        function keypadDigit(d) {
+            keypadValue = keypadValue === '0' ? d : keypadValue + d;
+            if (keypadValue.length > 5) keypadValue = keypadValue.slice(0, 5);
+            let num = parseInt(keypadValue) || 0;
+            if (num > 10000) { num = 10000; keypadValue = '10000'; }
+            document.getElementById('keypad-display').textContent = num.toLocaleString();
+        }
+        function keypadBackspace() {
+            keypadValue = keypadValue.slice(0, -1) || '0';
+            document.getElementById('keypad-display').textContent = Number(keypadValue).toLocaleString();
+        }
+        function keypadClear() { keypadValue = '0'; document.getElementById('keypad-display').textContent = '0'; }
+        function closeKeypad(ok) {
+            if (ok) setTotalValue(parseInt(keypadValue) || 0);
+            document.getElementById('keypad-modal').classList.add('hidden');
+        }
+
+        /* ---------- 通知 ---------- */
+        let notifTimeout = null;
+        function notify(text, isError) {
+            const n = document.getElementById('notification');
+            document.getElementById('notification-text').textContent = text;
+            n.className = 'fixed top-24 left-1/2 transform -translate-x-1/2 px-6 py-4 rounded-2xl shadow-lg z-50 font-bold flex items-center gap-3 ' +
+                (isError
+                    ? 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
+                    : 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]');
+            clearTimeout(notifTimeout);
+            notifTimeout = setTimeout(() => { n.className = 'hidden'; }, isError ? 5000 : 3000);
+        }
+
+        /* ---------- 保存 ---------- */
+        async function handleFormSubmit() {
+            const form = document.getElementById('leftoverForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+
+            const btn = document.getElementById('submit-btn');
+            const worst = document.getElementById('worst-custom').value.trim() || document.getElementById('worst-item').value;
+            const payload = {
+                date: document.getElementById('input-date').value,
+                total: Number(document.getElementById('total').value),
+                worst: worst || '未設定'
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>保存中...</span>';
+            try {
+                const res = await api('save', { spreadsheetId: currentSpreadsheetId, payload });
+                notify(res.updated ? '同じ日付の記録を上書きしました' : '保存しました');
+                document.getElementById('worst-custom').value = '';
+                if (window.innerWidth < 768) switchMode('display');
+                else { loadData(); startAutoRefresh(); }
+            } catch (err) {
+                notify('保存できませんでした：' + err.message, true);
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<span>記録する</span><i class="fa-solid fa-paper-plane"></i>';
+        }
+
+        /* ---------- 表示 ---------- */
+        async function loadData() {
+            try {
+                const res = await api('get', { spreadsheetId: currentSpreadsheetId });
+                allData = res.data || [];
+                renderData();
+            } catch (err) {
+                showListMessage('読み込めませんでした：' + err.message + '（30秒後にもう一度試します）');
+            }
+        }
+
+        function showListMessage(msg) {
+            const box = document.getElementById('history-list');
+            box.innerHTML = '';
+            const div = document.createElement('div');
+            div.className = 'text-center text-[var(--md-sys-color-on-surface-variant)] py-8 font-bold';
+            div.textContent = msg;
+            box.appendChild(div);
+        }
+
+        function setRange(n) { chartRange = n; updateRangeButtons(); renderData(); }
+        function updateRangeButtons() {
+            document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.range) === chartRange));
+        }
+
+        function renderData() {
+            const data = allData;
+            const hasData = data.length > 0;
+            document.getElementById('chart-empty').classList.toggle('hidden', hasData);
+            document.querySelector('.chart-container').classList.toggle('hidden', !hasData);
+            document.getElementById('summary-card').classList.toggle('hidden', !hasData);
+
+            if (!hasData) {
+                document.getElementById('worst-card').classList.add('hidden');
+                document.getElementById('rank-card').classList.add('hidden');
+                showListMessage('記録はまだありません');
+                if (myChart) { myChart.destroy(); myChart = null; }
+                return;
+            }
+
+            const shown = chartRange > 0 ? data.slice(-chartRange) : data;
+            const latest = data[data.length - 1];
+            const prev = data.length > 1 ? data[data.length - 2] : null;
+            const avg = Math.round(shown.reduce((s, d) => s + d.total, 0) / shown.length);
+
+            // 集計カード
+            document.getElementById('stat-latest').textContent = latest.total.toLocaleString();
+            document.getElementById('stat-latest-date').textContent = formatDateWithWeekday(latest.date);
+            const diffEl = document.getElementById('stat-diff');
+            const noteEl = document.getElementById('stat-diff-note');
+            if (prev) {
+                const diff = latest.total - prev.total;
+                const color = diff < 0 ? 'var(--md-sys-color-primary)' : diff > 0 ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-on-surface-variant)';
+                diffEl.style.color = color; noteEl.style.color = color;
+                diffEl.innerHTML = '';
+                diffEl.append((diff > 0 ? '+' : diff < 0 ? '−' : '±') + Math.abs(diff).toLocaleString());
+                const u = document.createElement('span'); u.className = 'text-base'; u.textContent = 'g'; diffEl.appendChild(u);
+                noteEl.textContent = diff < 0 ? '前回より減った' : diff > 0 ? '前回より増えた' : '前回と同じ';
+            } else { diffEl.textContent = '-'; diffEl.style.color = ''; noteEl.textContent = '比べる記録なし'; }
+            document.getElementById('stat-avg').textContent = avg.toLocaleString();
+            document.getElementById('stat-avg-note').textContent = chartRange > 0 ? `直近${shown.length}回` : `全${shown.length}回`;
+
+            // 一番残ったもの
+            const card = document.getElementById('worst-card');
+            if (latest.worst && latest.worst !== '未設定') {
+                card.classList.remove('hidden');
+                document.getElementById('worst-card-title').textContent = `${formatDateWithWeekday(latest.date)} の記録で一番残ったもの`;
+                document.getElementById('display-worst-name').textContent = latest.worst;
+                document.getElementById('display-worst-gram').textContent = latest.total.toLocaleString();
+            } else card.classList.add('hidden');
+
+            renderRanking(shown);
+            renderList(data);
+            renderChart(shown, avg);
+        }
+
+        function renderRanking(shown) {
+            const counts = {};
+            shown.forEach(d => { if (d.worst && d.worst !== '未設定') counts[d.worst] = (counts[d.worst] || 0) + 1; });
+            const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const card = document.getElementById('rank-card');
+            const list = document.getElementById('rank-list');
+            list.innerHTML = '';
+            if (!rows.length) { card.classList.add('hidden'); return; }
+            card.classList.remove('hidden');
+            const max = rows[0][1];
+            rows.forEach(([name, n]) => {
+                const row = document.createElement('div');
+                const head = document.createElement('div');
+                head.className = 'flex justify-between font-bold mb-1';
+                const a = document.createElement('span'); a.textContent = name;
+                const b = document.createElement('span'); b.textContent = n + '回'; b.className = 'text-[var(--md-sys-color-primary)]';
+                head.append(a, b);
+                const track = document.createElement('div'); track.className = 'rank-track';
+                const fill = document.createElement('div'); fill.className = 'rank-fill'; fill.style.width = (n / max * 100) + '%';
+                track.appendChild(fill);
+                row.append(head, track);
+                list.appendChild(row);
+            });
+        }
+
+        function renderList(data) {
+            const box = document.getElementById('history-list');
+            box.innerHTML = '';
+            [...data].reverse().forEach(row => {
+                const div = document.createElement('div');
+                div.className = 'm3-list-item flex justify-between items-center p-4 gap-3';
+                const left = document.createElement('div');
+                left.className = 'min-w-0';
+                const d = document.createElement('div');
+                d.className = 'text-sm text-[var(--md-sys-color-on-surface-variant)] font-bold mb-1';
+                d.textContent = formatDateWithWeekday(row.date);
+                const w = document.createElement('div');
+                w.className = 'text-lg font-bold break-words';
+                w.textContent = row.worst || '未設定';
+                left.append(d, w);
+                const t = document.createElement('div');
+                t.className = 'text-2xl font-black text-[var(--md-sys-color-primary)] shrink-0';
+                t.textContent = row.total.toLocaleString() + 'g';
+                div.append(left, t);
+                box.appendChild(div);
+            });
+        }
+
+        // 棒の上に数値を描く小さなプラグイン（件数が多いときは最新だけ）
+        const valueLabelPlugin = {
+            id: 'valueLabel',
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+                const meta = chart.getDatasetMeta(0);
+                const vals = chart.data.datasets[0].data;
+                const many = vals.length > 14;
+                ctx.save();
+                ctx.font = "700 12px 'Zen Maru Gothic', sans-serif";
+                ctx.fillStyle = '#191C1A';
+                ctx.textAlign = 'center';
+                meta.data.forEach((bar, i) => {
+                    if (many && i !== vals.length - 1) return;
+                    ctx.fillText(vals[i].toLocaleString(), bar.x, bar.y - 6);
+                });
+                ctx.restore();
+            }
+        };
+
+        function renderChart(shown, avg) {
+            const ctx = document.getElementById('leftoverChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            const css = getComputedStyle(document.documentElement);
+            const primary = css.getPropertyValue('--md-sys-color-primary').trim();
+            const tertiary = css.getPropertyValue('--md-sys-color-tertiary').trim();
+            const grid = css.getPropertyValue('--md-sys-color-surface-variant').trim();
+            const onVar = css.getPropertyValue('--md-sys-color-on-surface-variant').trim();
+            const few = shown.length <= 14;
+            const font = { family: "'Zen Maru Gothic', sans-serif", size: 12, weight: '500' };
+
+            const labels = shown.map(d => {
+                const dt = parseDate(d.date);
+                return few ? [`${dt.getMonth() + 1}/${dt.getDate()}`, `(${weekDays[dt.getDay()]})`] : `${dt.getMonth() + 1}/${dt.getDate()}`;
+            });
+
+            myChart = new Chart(ctx, {
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            type: 'bar', label: '残飯量',
+                            data: shown.map(d => d.total),
+                            backgroundColor: shown.map((_, i) => i === shown.length - 1 ? primary : 'rgba(0,108,76,0.35)'),
+                            borderRadius: 8, order: 2
+                        },
+                        {
+                            type: 'line', label: `平均 ${avg.toLocaleString()}g`,
+                            data: shown.map(() => avg),
+                            borderColor: tertiary, borderWidth: 2, borderDash: [6, 6],
+                            pointRadius: 0, pointHoverRadius: 0, order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    layout: { padding: { top: 22 } },
+                    plugins: {
+                        legend: { display: true, position: 'bottom', labels: { usePointStyle: true, font: { family: font.family, size: 12, weight: '700' }, color: onVar } },
+                        tooltip: {
+                            backgroundColor: 'rgba(25, 28, 26, 0.92)', padding: 12, cornerRadius: 12,
+                            titleFont: { family: font.family }, bodyFont: { family: font.family, weight: 'bold', size: 14 },
+                            filter: item => item.datasetIndex === 0,
+                            callbacks: {
+                                title: items => formatDateWithWeekday(shown[items[0].dataIndex].date),
+                                label: item => `残飯 ${item.parsed.y.toLocaleString()}g`,
+                                afterLabel: item => {
+                                    const w = shown[item.dataIndex].worst;
+                                    return w && w !== '未設定' ? `一番残ったもの: ${w}` : '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true, grace: '8%',
+                            grid: { color: grid }, border: { display: false },
+                            ticks: { callback: v => v.toLocaleString() + 'g', font, color: onVar },
+                            title: { display: true, text: '残飯量 (g)', font: { family: font.family, size: 13, weight: 'bold' }, color: onVar }
+                        },
+                        x: {
+                            grid: { display: false }, border: { display: false },
+                            ticks: { font, color: onVar, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }
+                        }
+                    }
+                },
+                plugins: [valueLabelPlugin]
+            });
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.error('Service Worker registration failed', err));
+        }
+    </script>
+</body>
+</html>
